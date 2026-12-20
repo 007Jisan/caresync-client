@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
+import { usePathname } from "next/navigation";
 import { Bot, MessageSquareHeart, Send, ShieldAlert, X } from "lucide-react";
 import type { ChatMessage } from "@/types/ai";
 import type { Doctor } from "@/types/doctor";
@@ -12,6 +13,7 @@ import { getStoredToken } from "@/services/api";
  * uses useState, useEffect, useRef, and native fetch("/api/chat").
  */
 export default function Chatbot() {
+  const pathname = usePathname();
   const [isOpen, setIsOpen] = useState(false);
   const [input, setInput] = useState("");
   const [isLoading, setIsLoading] = useState(false);
@@ -80,6 +82,8 @@ export default function Chatbot() {
       setIsLoading(false);
     }
   };
+
+  if (pathname === "/ai-assistant") return null;
 
   return (
     <>
