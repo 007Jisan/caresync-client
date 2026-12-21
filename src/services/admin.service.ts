@@ -9,8 +9,15 @@ export const adminService = {
   overview() {
     return apiRequest<AdminOverviewAnalytics>("/admin/overview");
   },
-  listDoctors(status = "all") {
-    return apiRequest<Doctor[]>(`/admin/doctors?status=${encodeURIComponent(status)}`);
+  listDoctors(status = "all", search = "") {
+    const query = new URLSearchParams();
+    if (status && status !== "all") query.set("status", status);
+    if (search.trim()) query.set("search", search.trim());
+    const qs = query.toString();
+    return apiRequest<Doctor[]>(`/admin/doctors${qs ? `?${qs}` : ""}`);
+  },
+  deleteDoctorListing(doctorId: string) {
+    return apiRequest(`/admin/doctors/${doctorId}`, { method: "DELETE" });
   },
   verifyDoctor(
     doctorId: string,
@@ -31,8 +38,11 @@ export const adminService = {
       body: JSON.stringify({ isSuspended }),
     });
   },
-  listUsers(page = 1, limit = 20) {
-    return apiRequest<User[]>(`/admin/users?page=${page}&limit=${limit}`);
+  listUsers(page = 1, limit = 20, search = "", role = "all") {
+    const query = new URLSearchParams({ page: String(page), limit: String(limit) });
+    if (search.trim()) query.set("search", search.trim());
+    if (role && role !== "all") query.set("role", role);
+    return apiRequest<User[]>(`/admin/users?${query.toString()}`);
   },
   updateUserRole(userId: string, role: UserRole) {
     return apiRequest<User>(`/admin/users/${userId}/role`, {
@@ -46,10 +56,12 @@ export const adminService = {
       body: JSON.stringify({ isSuspended }),
     });
   },
-  listTransactions(status = "all") {
-    return apiRequest<PaymentRecord[]>(
-      `/admin/transactions?status=${encodeURIComponent(status)}`
-    );
+  listTransactions(status = "all", search = "") {
+    const query = new URLSearchParams();
+    if (status && status !== "all") query.set("status", status);
+    if (search.trim()) query.set("search", search.trim());
+    const qs = query.toString();
+    return apiRequest<PaymentRecord[]>(`/admin/transactions${qs ? `?${qs}` : ""}`);
   },
   listTickets() {
     return apiRequest<SupportTicket[]>("/admin/tickets");
