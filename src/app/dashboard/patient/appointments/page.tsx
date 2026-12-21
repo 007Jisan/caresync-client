@@ -57,14 +57,14 @@ function PatientAppointmentsInner() {
   const handlePayNow = async (appointmentId: string) => {
     try {
       const res = await paymentService.init(appointmentId);
-      if (res.data.gatewayUrl) {
-        toast.success("Redirecting to SSLCommerz gateway...");
-        window.location.href = res.data.gatewayUrl;
-      } else {
-        toast.info(res.data.message || "SSLCommerz sandbox credentials are not configured yet.");
+      const redirectUrl = res.data.url || res.data.gatewayUrl;
+      if (!redirectUrl) {
+        throw new Error("Payment gateway did not return a checkout URL.");
       }
+      toast.success("Redirecting to secure payment checkout...");
+      window.location.href = redirectUrl;
     } catch (err) {
-      toast.error(err instanceof Error ? err.message : "Could not initialize payment.");
+      toast.error(err instanceof Error ? err.message : "Could not initialize checkout.");
     }
   };
 

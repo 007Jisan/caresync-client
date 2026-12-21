@@ -16,7 +16,7 @@ Frontend web application for **CareSync — Next-Gen Telehealth & Specialist Car
 - Comprehensive specialist directory with search, department/fee/location filters, sorting & pagination
 - Specialist profile & slot booking with collision prevention
 - CareSync AI Health Assistant (`/ai-assistant` + floating `<Chatbot />`) powered by Next.js server-side `/api/chat` route with `@google/genai` (`useState` + `useEffect` + native `fetch`, zero client API key exposure)
-- SSLCommerz payment flow with `/payment/success`, `/payment/fail`, and `/payment/cancel` handlers
+- Stripe Checkout (Test Mode) & optional SSLCommerz payment flow with webhook-verified `/payment/success`, `/payment/fail`, and `/payment/cancel` handlers (zero demo bypass)
 - Role-based dashboards: Patient (`/dashboard/patient`), Operator (`/dashboard/operator`), Admin (`/dashboard/admin`)
 - Optional distinction features: Dark/Light theme toggle, PDF consultation invoice, Saved Specialists wishlist
 

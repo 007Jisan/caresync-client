@@ -1,7 +1,6 @@
 "use client";
 
 import { useState } from "react";
-import { useRouter } from "next/navigation";
 import { toast } from "sonner";
 import { CalendarCheck, CreditCard, X } from "lucide-react";
 import type { Doctor } from "@/types/doctor";
@@ -21,7 +20,6 @@ export function BookingModal({
   slot: Slot | null;
   onClose: () => void;
 }) {
-  const router = useRouter();
   const [symptoms, setSymptoms] = useState("");
   const [medicalHistory, setMedicalHistory] = useState("");
   const [submitting, setSubmitting] = useState(false);
@@ -39,22 +37,17 @@ export function BookingModal({
       });
       const appointmentId = bookingRes.data._id;
 
-      // Initiate SSLCommerz payment session
+      // Initialize real Stripe Checkout session (or configured gateway) — NO demo bypass
       const payRes = await paymentService.init(appointmentId);
-      if (payRes.data.gatewayUrl) {
-        toast.success("Redirecting to SSLCommerz secure payment gateway...");
-        window.location.href = payRes.data.gatewayUrl;
-        return;
+      const redirectUrl = payRes.data.url || payRes.data.gatewayUrl;
+      if (!redirectUrl) {
+        throw new Error("Payment gateway did not return a checkout URL.");
       }
-
-      toast.info(
-        payRes.data.message ||
-          "Appointment reserved as Pending. Configure SSLCommerz keys to complete live sandbox checkout."
-      );
-      onClose();
-      router.push("/dashboard/patient/appointments");
+      toast.success("Redirecting to secure payment checkout...");
+      window.location.href = redirectUrl;
+      return;
     } catch (err) {
-      toast.error(err instanceof Error ? err.message : "Could not reserve this slot.");
+      toast.error(err instanceof Error ? err.message : "Could not start checkout session.");
     } finally {
       setSubmitting(false);
     }

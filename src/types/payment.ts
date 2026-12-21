@@ -5,6 +5,8 @@ export interface PaymentRecord {
   doctorId: string | { _id: string; doctorName: string; departmentName: string; clinicAffiliation: string };
   bookingReference: string;
   transactionId: string;
+  stripeSessionId?: string;
+  stripePaymentIntentId?: string;
   gateway: "sslcommerz" | "stripe";
   validationId?: string;
   amount: number;
