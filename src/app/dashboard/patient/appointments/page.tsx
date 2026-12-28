@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useState } from "react";
 import { toast } from "sonner";
-import { CreditCard, FileText, Star, Video, XCircle } from "lucide-react";
+import { CreditCard, FileDown, FileText, Star, Video, XCircle } from "lucide-react";
 import { ProtectedRoute } from "@/components/layout/ProtectedRoute";
 import { AppointmentStatusBadge } from "@/components/dashboard/AppointmentStatusBadge";
 import { PaymentStatusBadge } from "@/components/dashboard/PaymentStatusBadge";
@@ -52,6 +52,62 @@ function PatientAppointmentsInner() {
     } finally {
       setCancelling(false);
     }
+  };
+
+  const handleDownloadPrescription = (appt: Appointment) => {
+    const lines: string[] = [
+      "CARESYNC — DIGITAL PRESCRIPTION & CONSULTATION NOTES",
+      "====================================================",
+      `Booking Reference : ${appt.bookingReference}`,
+      `Specialist        : ${appt.doctorName} (${appt.departmentName})`,
+      `Clinic            : ${appt.clinicAffiliation}`,
+      `Consultation Date : ${formatDate(appt.date)} | ${appt.startTime} - ${appt.endTime} (${appt.mode})`,
+      `Status            : ${appt.status}`,
+      "",
+    ];
+
+    if (appt.prescription?.diagnosis) {
+      lines.push(`DIAGNOSIS: ${appt.prescription.diagnosis}`);
+      lines.push("");
+      if (appt.prescription.medicines?.length) {
+        lines.push("PRESCRIBED MEDICINES:");
+        appt.prescription.medicines.forEach((m, idx) => {
+          lines.push(
+            `  ${idx + 1}. ${m.medicine} — ${m.dosage} (${m.duration})${
+              m.instructions ? ` | ${m.instructions}` : ""
+            }`
+          );
+        });
+        lines.push("");
+      }
+      if (appt.prescription.advice) {
+        lines.push(`CARE ADVICE: ${appt.prescription.advice}`);
+      }
+      if (appt.prescription.followUpDate) {
+        lines.push(`FOLLOW-UP DATE: ${formatDate(appt.prescription.followUpDate)}`);
+      }
+      lines.push("");
+    }
+
+    if (appt.consultationNotes) {
+      lines.push("CONSULTATION NOTES:");
+      lines.push(appt.consultationNotes);
+      lines.push("");
+    }
+
+    lines.push("----------------------------------------------------");
+    lines.push("Issued via CareSync Telehealth Platform (support@caresync.com)");
+
+    const blob = new Blob([lines.join("\n")], { type: "text/plain;charset=utf-8" });
+    const url = window.URL.createObjectURL(blob);
+    const link = document.createElement("a");
+    link.href = url;
+    link.download = `CareSync-Prescription-${appt.bookingReference}.txt`;
+    document.body.appendChild(link);
+    link.click();
+    link.remove();
+    window.URL.revokeObjectURL(url);
+    toast.success("Prescription & consultation notes downloaded.");
   };
 
   const handlePayNow = async (appointmentId: string) => {
@@ -120,24 +176,49 @@ function PatientAppointmentsInner() {
                 </div>
               </div>
 
-              {appt.prescription?.diagnosis && (
+              {(appt.prescription?.diagnosis || appt.consultationNotes) && (
                 <div className="mt-4 rounded-xl border border-emerald-200 bg-emerald-50/70 p-4 text-xs dark:border-emerald-900/50 dark:bg-emerald-950/30">
-                  <p className="flex items-center gap-1.5 font-bold text-emerald-800 dark:text-emerald-300">
-                    <FileText className="h-4 w-4" />
-                    Digital Prescription Issued — {appt.prescription.diagnosis}
-                  </p>
-                  {appt.prescription.medicines?.length > 0 && (
+                  <div className="flex flex-wrap items-start justify-between gap-2">
+                    <p className="flex items-center gap-1.5 font-bold text-emerald-800 dark:text-emerald-300">
+                      <FileText className="h-4 w-4" />
+                      {appt.prescription?.diagnosis
+                        ? `Digital Prescription Issued — ${appt.prescription.diagnosis}`
+                        : "Consultation Notes Attached"}
+                    </p>
+                    <button
+                      type="button"
+                      onClick={() => handleDownloadPrescription(appt)}
+                      className="inline-flex items-center gap-1 rounded-lg border border-emerald-300 bg-white px-2.5 py-1 text-[11px] font-semibold text-emerald-800 transition hover:bg-emerald-100 dark:border-emerald-800 dark:bg-slate-900 dark:text-emerald-300 dark:hover:bg-emerald-950"
+                    >
+                      <FileDown className="h-3.5 w-3.5" />
+                      Download Notes / Rx
+                    </button>
+                  </div>
+                  {appt.prescription?.medicines?.length ? (
                     <ul className="mt-2 space-y-1 text-slate-700 dark:text-slate-200">
                       {appt.prescription.medicines.map((m, idx) => (
                         <li key={idx}>
                           • <span className="font-semibold">{m.medicine}</span> — {m.dosage} ({m.duration})
+                          {m.instructions ? ` • ${m.instructions}` : ""}
                         </li>
                       ))}
                     </ul>
-                  )}
-                  {appt.prescription.advice && (
+                  ) : null}
+                  {appt.prescription?.advice && (
                     <p className="mt-2 text-slate-600 dark:text-slate-300">
                       <span className="font-semibold">Advice:</span> {appt.prescription.advice}
+                    </p>
+                  )}
+                  {appt.prescription?.followUpDate && (
+                    <p className="mt-1 text-slate-600 dark:text-slate-300">
+                      <span className="font-semibold">Follow-Up:</span>{" "}
+                      {formatDate(appt.prescription.followUpDate)}
+                    </p>
+                  )}
+                  {appt.consultationNotes && (
+                    <p className="mt-2 rounded-lg border border-emerald-200/70 bg-white/80 p-2.5 text-slate-700 dark:border-emerald-900/50 dark:bg-slate-900/60 dark:text-slate-200">
+                      <span className="font-semibold">Consultation Notes:</span>{" "}
+                      {appt.consultationNotes}
                     </p>
                   )}
                 </div>
