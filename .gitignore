@@ -23,3 +23,6 @@ Thumbs.db
 # TypeScript
 *.tsbuildinfo
 next-env.d.ts
+
+# Auto-generated Next.js dev doc
+AGENTS.md

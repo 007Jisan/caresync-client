@@ -11,6 +11,7 @@ import { ROLE_DASHBOARD_PATH } from "@/lib/constants";
 
 declare global {
   interface Window {
+    __caresyncGsiInitialized?: boolean;
     google?: {
       accounts?: {
         id?: {
@@ -35,12 +36,9 @@ export default function LoginPage() {
     const clientId = process.env.NEXT_PUBLIC_GOOGLE_CLIENT_ID;
     if (!clientId) return;
 
-    const script = document.createElement("script");
-    script.src = "https://accounts.google.com/gsi/client";
-    script.async = true;
-    script.defer = true;
-    script.onload = () => {
-      if (window.google?.accounts?.id && googleBtnRef.current) {
+    const renderGoogleButton = () => {
+      if (!window.google?.accounts?.id || !googleBtnRef.current) return;
+      if (!window.__caresyncGsiInitialized) {
         window.google.accounts.id.initialize({
           client_id: clientId,
           callback: async (response) => {
@@ -53,13 +51,26 @@ export default function LoginPage() {
             }
           },
         });
-        window.google.accounts.id.renderButton(googleBtnRef.current, {
-          theme: "outline",
-          size: "large",
-          width: "360",
-        });
+        window.__caresyncGsiInitialized = true;
       }
+      googleBtnRef.current.innerHTML = "";
+      window.google.accounts.id.renderButton(googleBtnRef.current, {
+        theme: "outline",
+        size: "large",
+        width: "360",
+      });
     };
+
+    if (window.google?.accounts?.id) {
+      renderGoogleButton();
+      return;
+    }
+
+    const script = document.createElement("script");
+    script.src = "https://accounts.google.com/gsi/client";
+    script.async = true;
+    script.defer = true;
+    script.onload = renderGoogleButton;
     document.body.appendChild(script);
     return () => {
       script.remove();

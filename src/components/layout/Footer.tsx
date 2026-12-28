@@ -24,7 +24,7 @@ export function Footer() {
             <BrandLogo />
             <p className="text-sm leading-relaxed text-slate-600 dark:text-slate-400">
               CareSync connects patients with verified medical specialists, transparent
-              consultation schedules, instant SSLCommerz booking, and AI-assisted triage.
+              consultation schedules, instant Stripe / SSLCommerz booking, and AI-assisted triage.
             </p>
             <div className="flex items-center gap-3">
               <a
@@ -128,7 +128,7 @@ export function Footer() {
 
         <div className="mt-10 flex flex-col items-center justify-between gap-3 border-t border-slate-200 pt-6 text-xs text-slate-500 sm:flex-row dark:border-slate-800 dark:text-slate-400">
           <p>© {new Date().getFullYear()} CareSync Health Technologies. All rights reserved.</p>
-          <p>Verified Specialists • Encrypted Bookings • SSLCommerz Sandbox</p>
+          <p>Verified Specialists • Encrypted Bookings • Stripe Checkout / SSLCommerz</p>
         </div>
       </div>
     </footer>
