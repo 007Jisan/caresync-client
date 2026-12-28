@@ -168,8 +168,8 @@ export async function POST(request: Request) {
       );
     }
 
-    const ai = new GoogleGenAI({ apiKey });
-    const modelName = process.env.GEMINI_MODEL || "gemini-3.8-flash";
+    const ai = new GoogleGenAI({ apiKey, httpOptions: { timeout: 25000 } });
+    const modelName = process.env.GEMINI_MODEL || "gemini-3.5-flash-lite";
 
     const liveDoctorsSummary =
       suggestedDoctors.length > 0
@@ -205,18 +205,28 @@ RELEVANT VERIFIED SPECIALISTS ON CARESYNC:
 ${liveDoctorsSummary}
 `;
 
-    // Support both interactions.create (per guide) and standard models.generateContent fallback
+    // Use standard models.generateContent first for fast, reliable responses across SDK versions
     let replyText = "";
     const clientAny = ai as unknown as {
-      interactions?: {
-        create: (args: Record<string, unknown>) => Promise<{ output_text?: string }>;
-      };
       models?: {
         generateContent: (args: Record<string, unknown>) => Promise<{ text?: string }>;
       };
+      interactions?: {
+        create: (args: Record<string, unknown>) => Promise<{ output_text?: string }>;
+      };
     };
 
-    if (clientAny.interactions?.create) {
+    if (clientAny.models?.generateContent) {
+      const result = await clientAny.models.generateContent({
+        model: modelName,
+        contents: conversation,
+        config: {
+          systemInstruction,
+          maxOutputTokens: 700,
+        },
+      });
+      replyText = result.text || "";
+    } else if (clientAny.interactions?.create) {
       const result = await clientAny.interactions.create({
         model: modelName,
         system_instruction: systemInstruction,
@@ -228,16 +238,6 @@ ${liveDoctorsSummary}
         },
       });
       replyText = result.output_text || "";
-    } else if (clientAny.models?.generateContent) {
-      const result = await clientAny.models.generateContent({
-        model: modelName,
-        contents: conversation,
-        config: {
-          systemInstruction,
-          maxOutputTokens: 700,
-        },
-      });
-      replyText = result.text || "";
     }
 
     const aiDetected = detectDepartments(replyText);
