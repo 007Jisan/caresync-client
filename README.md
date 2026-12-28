@@ -3,13 +3,15 @@
 Frontend web application for **CareSync — Next-Gen Telehealth & Specialist Care Booking Platform**, built with Next.js (App Router), TypeScript, Tailwind CSS v4, ShadCN UI, Framer Motion, Lucide-React, and Sonner.
 
 ## Live Deployment
-- **Live Site URL:** _TBD_
-- **API Base URL:** _TBD_
+- **Live Site URL:** https://caresync-client-nine.vercel.app
+- **API Base URL:** https://caresync-server-847g.vercel.app/api
+- **Client Repository:** https://github.com/007Jisan/caresync-client
+- **Server Repository:** https://github.com/007Jisan/caresync-server
 
 ## Test Credentials
-- **Admin:** _To be added after deployment_
-- **Doctor / Operator:** _To be added after deployment_
-- **Patient:** _To be added after deployment_
+- **Admin:** `admin@caresync.com` / `Admin@1234`
+- **Doctor / Operator:** `mahfuz.karim@caresync.com` / `Doctor@123`
+- **Patient:** `patient@caresync.com` / `Patient@123`
 
 ## Key Features
 - Animated Home page with specialist search, featured verified doctors, department browsing, 4-step workflow, metrics & testimonials
