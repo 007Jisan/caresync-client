@@ -25,10 +25,12 @@ export const authService = {
     return res;
   },
 
-  async googleLogin(credential: string, role?: "user" | "operator") {
+  async googleLogin(
+    payload: { credential?: string; accessToken?: string; role?: "user" | "operator" }
+  ) {
     const res = await apiRequest<AuthPayload>("/auth/google", {
       method: "POST",
-      body: JSON.stringify({ credential, role }),
+      body: JSON.stringify(payload),
     });
     setStoredToken(res.data.token);
     return res;

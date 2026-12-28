@@ -19,7 +19,11 @@ export interface AuthContextValue {
   isAuthenticated: boolean;
   login: (email: string, password: string) => Promise<User>;
   register: (payload: Record<string, unknown>) => Promise<User>;
-  googleLogin: (credential: string, role?: "user" | "operator") => Promise<User>;
+  googleLogin: (payload: {
+    credential?: string;
+    accessToken?: string;
+    role?: "user" | "operator";
+  }) => Promise<User>;
   logout: () => Promise<void>;
   refreshUser: () => Promise<User | null>;
   setUser: (user: User | null) => void;
@@ -75,8 +79,12 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   }, []);
 
   const googleLogin = useCallback(
-    async (credential: string, role?: "user" | "operator") => {
-      const res = await authService.googleLogin(credential, role);
+    async (payload: {
+      credential?: string;
+      accessToken?: string;
+      role?: "user" | "operator";
+    }) => {
+      const res = await authService.googleLogin(payload);
       setUser(res.data.user);
       return res.data.user;
     },
